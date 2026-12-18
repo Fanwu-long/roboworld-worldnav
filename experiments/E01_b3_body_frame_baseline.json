@@ -1,0 +1,23 @@
+{
+  "id": "E01_b3_body_frame_baseline",
+  "date": "2026-10-21",
+  "status": "completed",
+  "decision": "accepted",
+  "hypothesis": "Replacing the example submission stub (3.493) with valid body-frame SE(2) forward motion (16 steps x 0.2m = 3.2m) establishes a leak-free physical baseline across all 15,306 episodes.",
+  "single_change": "Emit 16 body-frame [0.2, 0.0, 0.0] steps for val_seen (10,806) and val_unseen (4,500) without copying world-frame reference deltas.",
+  "invariants": [
+    "Strict body-frame SE(2) actions only (never world-frame delta xy)",
+    "Zero episode-level target leakage"
+  ],
+  "acceptance_gate": "Beat B2 example submission (3.493) on CodaBench Phase 1.",
+  "metrics": {
+    "codabench_submission_id": 1007295,
+    "b2_example_score": 3.493444,
+    "b3_composite_score": 28.023374,
+    "delta_vs_b2": 24.52993
+  },
+  "artifacts": [
+    "worldnav/kinematics.py",
+    "docs/assets/worldnav_progression.png"
+  ]
+}

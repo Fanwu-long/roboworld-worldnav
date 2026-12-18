@@ -1,0 +1,30 @@
+{
+  "id": "E05_b15_vision_length_regressor",
+  "date": "2026-10-21",
+  "status": "completed",
+  "decision": "accepted",
+  "hypothesis": "While text instructions have 0.00 correlation with unseen travel distance, a leak-free scene-grouped HistGradientBoosting regressor on 643-D first-frame grayscale+gradient features predicts unseen corridor depth (OOF r=0.30) and improves composite score.",
+  "single_change": "Predict val_unseen step count via scene-grouped GroupKFold(scene_id) HGBR (scale=1.0, clipped [8, 64]); keep val_seen=12 and B12 explicit-turn rule fixed.",
+  "invariants": [
+    "Strict GroupKFold(scene_id) out-of-fold validation (zero target-scene leakage)",
+    "Scale=1.0 verified locally (+1.26 +/- 0.48) while scale=2.0/3.0 (-1.83/-6.60) rejected"
+  ],
+  "acceptance_gate": "Positive holdout delta (> 2 SE) and beat B12 (44.554) on CodaBench Phase 1.",
+  "metrics": {
+    "codabench_submission_id": 1008016,
+    "oof_vision_length_corr": 0.30,
+    "holdout_400_delta": 1.2614,
+    "holdout_400_se": 0.48,
+    "b15_composite_score": 45.22,
+    "val_seen_score": 30.965,
+    "val_unseen_score": 59.475,
+    "val_unseen_sr": 0.472,
+    "delta_vs_b12": 0.666
+  },
+  "artifacts": [
+    "worldnav/policy.py",
+    "docs/assets/worldnav_progression.png",
+    "docs/assets/worldnav_trajectory_demo.gif",
+    "docs/media/demo_worldnav_trajectories.mp4"
+  ]
+}

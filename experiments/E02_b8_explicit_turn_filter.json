@@ -1,0 +1,24 @@
+{
+  "id": "E02_b8_explicit_turn_filter",
+  "date": "2026-10-21",
+  "status": "completed",
+  "decision": "accepted",
+  "hypothesis": "Filtering out descriptive spatial phrases ('the door on the left') and triggering yaw only on explicit imperative turn commands placed at rollout start improves Heading & Turn Fidelity (HTF).",
+  "single_change": "Apply LEFT_CMD_RE / RIGHT_CMD_RE explicit imperative turn filter with theta=0.3 rad front-loaded yaw steps.",
+  "invariants": [
+    "Fixed 16-step horizon across splits",
+    "Evaluated via official CodaBench Track #1 composite metric"
+  ],
+  "acceptance_gate": "Beat B5 naive keyword yaw (28.087) on CodaBench Phase 1.",
+  "metrics": {
+    "codabench_submission_id": 1007472,
+    "b5_score": 28.087319,
+    "b7_score": 28.986452,
+    "b8_composite_score": 29.378455,
+    "delta_vs_b5": 1.291136
+  },
+  "artifacts": [
+    "worldnav/policy.py",
+    "docs/assets/worldnav_progression.png"
+  ]
+}

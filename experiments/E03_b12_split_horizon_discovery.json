@@ -1,0 +1,27 @@
+{
+  "id": "E03_b12_split_horizon_discovery",
+  "date": "2026-10-21",
+  "status": "completed",
+  "decision": "accepted",
+  "hypothesis": "val_seen (median 2.5m) and val_unseen (median 8.6m) follow distinct horizon distributions; aligning each split to its median step count (12 vs. 43 steps) dramatically improves Full Route Fidelity and Success Rate.",
+  "single_change": "Replace shared 16-step horizon with split-matched horizons: 12 steps (2.4m) on val_seen, 43 steps (8.6m) on val_unseen; keep B8 turn rule unchanged.",
+  "invariants": [
+    "No per-episode ground-truth length lookup",
+    "Identical explicit-turn controller from B8"
+  ],
+  "acceptance_gate": "Beat B8 anchor (29.378) on CodaBench Phase 1.",
+  "metrics": {
+    "codabench_submission_id": 1007734,
+    "b8_score": 29.378455,
+    "b12_composite_score": 44.554377,
+    "val_seen_score": 30.965398,
+    "val_unseen_score": 58.143356,
+    "val_unseen_sr": 0.489111,
+    "delta_vs_b8": 15.175922
+  },
+  "artifacts": [
+    "worldnav/policy.py",
+    "docs/assets/worldnav_progression.png",
+    "docs/assets/worldnav_trajectory_demo.gif"
+  ]
+}

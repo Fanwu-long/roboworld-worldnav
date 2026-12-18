@@ -1,0 +1,25 @@
+{
+  "id": "E04_rejected_bc_rl_cnn_and_p90",
+  "date": "2026-10-21",
+  "status": "completed",
+  "decision": "rejected",
+  "hypothesis": "Test whether whole-curve BC imitation, RL exploration, CNN image regression, larger yaw (theta=0.5), or p90 horizon extension (49 steps) outperform the B12/B15 holdout anchor.",
+  "single_change": "Ablate each candidate intervention individually under scene-grouped local holdout evaluation before CodaBench upload.",
+  "invariants": [
+    "Strict scene-grouped holdout evaluation (no episode/scene leakage)",
+    "Optimize official multiplicative composite score FRF * (1+HTF)/2 * (0.7 + 0.1*SR + 0.1/(1+ATE) + 0.1/(1+RPE))"
+  ],
+  "acceptance_gate": "Require positive holdout composite delta with SE-verified gain; reject and block upload otherwise.",
+  "metrics": {
+    "bc_whole_curve_composite_drop": -19.0,
+    "seen_first_frame_step_delta": -7.56,
+    "b14_p90_49steps_local_delta": -4.75,
+    "cnn_length_oof_corr": 0.14,
+    "b9_theta_05_codabench_delta": -0.670894,
+    "rl_exploration_holdout_delta": -0.31,
+    "text_wordcount_length_corr": 0.0
+  },
+  "artifacts": [
+    "docs/assets/worldnav_progression.png"
+  ]
+}

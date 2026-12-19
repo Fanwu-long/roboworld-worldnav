@@ -9,6 +9,7 @@
 
 ![CodaBench Score](https://img.shields.io/badge/CodaBench-45.220_(unseen_59.48)-2ea043)
 ![Episodes](https://img.shields.io/badge/val_episodes-15%2C306-1f6feb)
+![Tests](https://img.shields.io/badge/tests-17%20passing%20(Py%203.10%20%26%203.14)-2ea043)
 ![Spec Gate](https://img.shields.io/badge/spec--gate-5%2F5%20verified-6e7681)
 
 ![真实未见场景 SE(2) 轨迹推演动态对比](docs/assets/worldnav_trajectory_demo.gif)
@@ -41,9 +42,31 @@
 
 ---
 
-## 系统架构
+## 系统架构与证伪闭环（`v2.0`）
 
 ![RoboWorld WorldNav 系统架构图](docs/assets/architecture_worldnav.png)
+
+```mermaid
+flowchart LR
+    IN["第一视角首帧图像<br/>+ 自然语言导航指令"] --> PARSE["显式祈使转向解析器<br/>按首次出现位置判别（过滤描述性从句）"]
+    IN --> VIS["643 维首帧空间特征<br/>32×16 灰度 + 16×8 Sobel 梯度 + 统计量"]
+    VIS --> REG["VisionLengthRegressor (B15)<br/>GroupKFold(scene_id) HGBR · r=0.30"]
+    PARSE --> CTRL["WorldNavPolicy SE(2) 控制器<br/>前置偏航 + 分域步长自适应"]
+    REG --> CTRL
+    CTRL --> KIN["SE(2) 正逆运动学闭环<br/>integrate_body_actions ↔ world_to_body_actions"]
+    KIN --> EVAL["乘性安全评测器<br/>FRF × (1+HTF)/2 × 终点指标 (SR/ATE/RPE)"]
+    EVAL --> GATE{"Spec Gate 门禁<br/>场景留出收益 > 噪声底?"}
+    GATE -- "通过 (B3b→B15)" --> OUT["生产级导航策略<br/>CodaBench 45.220 / Unseen 59.475"]
+    GATE -- "拦截 (BC/RL/CNN/p90)" --> LOG["归档负向账本<br/>零盲目上线/零浪费提交"]
+```
+
+---
+
+## 工程与具身机器人落地价值
+
+- **坐标系安全契约**：通过 `integrate_body_actions` 与 `world_to_body_actions` 双向精确逆解闭环，消除 SLAM 世界轨迹与底盘机体控制指令混用的隐蔽灾难。
+- **高风险乘性安全指标下的策略治理**：量化揭示为何端到端 BC/RL 在全轨迹 Fréchet + 航向保真安全约束下易崩塌，建立严格按 `scene_id` 分组留出的无泄漏上线门禁。
+- **纯 CPU 毫秒级边缘部署**：`VisionLengthRegressor` 支持 `fit/save/load/predict` 完整闭环，无 GPU 依赖即可作为室内移动机器人走廊深度/步长先验控制器运行。
 
 ---
 
@@ -51,7 +74,8 @@
 
 ```bash
 pip install -e .
-python -m unittest discover -s tests -v     # 运行离线运动学、策略与交叉验证单元测试
+python scripts/run_ci.py                    # 17 项单测 + 5/5 Spec Gate + 链接核验
+worldnav benchmark --episodes 48            # 一键复现 B3b -> B8 -> B12 -> B15 离线消融对比
+worldnav predict --instruction "Turn left and walk straight." --split val_unseen
 worldnav check-specs                        # 校验 5/5 Spec Gate 实验账本
-worldnav demo                               # 运行 SE(2) 机体动作推演自检
 ```

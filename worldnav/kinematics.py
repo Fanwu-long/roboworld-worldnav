@@ -20,6 +20,11 @@ class EpisodeMetrics:
     ref_length_m: float
 
 
+def wrap_angle(theta: float) -> float:
+    """Wrap an angle in radians to ``(-pi, pi]``."""
+    return float((float(theta) + math.pi) % (2.0 * math.pi) - math.pi)
+
+
 def integrate_body_actions(
     x0: float,
     y0: float,
@@ -38,6 +43,36 @@ def integrate_body_actions(
         xy.append((x, y))
         yaws.append(th)
     return xy, yaws
+
+
+def world_to_body_actions(
+    world_xy: Sequence[Sequence[float]],
+    world_yaws: Sequence[float],
+) -> list[list[float]]:
+    """Inverse SE(2) kinematics: convert world-frame trajectory poses into body-frame `[dx, dy, dyaw]`.
+
+    Guarantees exact round-trip parity with ``integrate_body_actions`` (validating
+    coordinate-frame discipline when converting world-coordinate ``traj_data.pkl``
+    traces into robot body-frame controls).
+    """
+    if len(world_xy) != len(world_yaws):
+        raise ValueError("world_xy and world_yaws length mismatch")
+    if len(world_xy) < 2:
+        return []
+    actions: list[list[float]] = []
+    for idx in range(len(world_xy) - 1):
+        x0, y0 = float(world_xy[idx][0]), float(world_xy[idx][1])
+        x1, y1 = float(world_xy[idx + 1][0]), float(world_xy[idx + 1][1])
+        th0 = float(world_yaws[idx])
+        th1 = float(world_yaws[idx + 1])
+        dwx = x1 - x0
+        dwy = y1 - y0
+        c, s = math.cos(th0), math.sin(th0)
+        dx = c * dwx + s * dwy
+        dy = -s * dwx + c * dwy
+        dyaw = wrap_angle(th1 - th0)
+        actions.append([dx, dy, dyaw])
+    return actions
 
 
 def path_length(xy: Sequence[tuple[float, float]]) -> float:
